@@ -1,59 +1,48 @@
-libclang-for-pip
-================
+# xcut-libclang 19.1.3
 
-[![PyPI](https://img.shields.io/pypi/v/libclang)](https://pypi.org/project/libclang)
-![Python](https://img.shields.io/pypi/pyversions/libclang)
-![Downloads](https://img.shields.io/pypi/dw/libclang)
-[![License](https://img.shields.io/pypi/l/libclang)](https://github.com/sighingnow/libclang/blob/master/LICENSE.TXT)
+Python bindings from [sighingnow/libclang](https://github.com/sighingnow/libclang/tree/4fb1d602b96d607e90c1050db290933631d83c6e)
+with the matching native library from the [LLVM 19.1.3 release](https://github.com/llvm/llvm-project/releases/tag/llvmorg-19.1.3).
+LLVM 19 provides spelling locations for references inside macro bodies.
 
-[![Arch: x86\_64](https://img.shields.io/badge/arch-x86__64-brightgreen)](https://pypi.org/project/libclang/#files)
-[![Arch: aarch64](https://img.shields.io/badge/arch-aarch64-yellowgreen)](https://pypi.org/project/libclang/#files)
-[![Arch: arm](https://img.shields.io/badge/arch-arm-orange)](https://pypi.org/project/libclang/#files)
+## Install a wheel
 
-[![Linux](https://github.com/sighingnow/libclang/workflows/libclang-linux-amd64/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-linux-amd64.yml)
-[![Linux Arm](https://github.com/sighingnow/libclang/workflows/libclang-linux-arm/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-linux-arm.yml)
-[![Linux AArch64](https://github.com/sighingnow/libclang/workflows/libclang-linux-aarch64/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-linux-aarch64.yml)
-[![Linux Alpine](https://github.com/sighingnow/libclang/workflows/libclang-alpine-amd64/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-alpine-amd64.yml)
+Use a fresh environment. The distributions `clang`, `libclang` and `xcut-libclang` all own the
+`clang` Python namespace. Install only one of them in an environment.
 
-[![MacOS Intel](https://github.com/sighingnow/libclang/workflows/libclang-macosx-amd64/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-macosx-amd64.yml)
-[![MacOS M1](https://img.shields.io/cirrus/github/sighingnow/libclang?label=libclang-macosx-arm64)](https://cirrus-ci.com/github/sighingnow/libclang)
-
-[![Windows](https://github.com/sighingnow/libclang/workflows/libclang-windows-amd64/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-windows-amd64.yml)
-[![Windows AArch64](https://github.com/sighingnow/libclang/workflows/libclang-windows-aarch64/badge.svg)](https://github.com/sighingnow/libclang/actions/workflows/libclang-windows-aarch64.yml)
-
-The repository contains code taken from [the LLVM project][1], to make it easier to install
-clang's python bindings.
-
-The repository copies necessary Python binding files from LLVM repo, adds packaging scripts
-to make it a valid Python package and finally uploads the package to [pypi][2]. To make the libclang
-available without installing the LLVM toolkits, this package provides bundled static-linked libclang
-shared library for different platforms, which, should work well on OSX, Windows, as well as
-usual Linux distributions.
-
-The aim of this project is to make the `clang.cindex` (aka., Clang Python Bindings)
-available for more Python users, without setting up the LLVM environment. To install the package,
-you just need to run
-
-```bash
-pip install libclang
+```sh
+python -m venv .venv
+.venv/bin/python -m pip install --no-index --find-links dist xcut-libclang==19.1.3
+.venv/bin/python -I scripts/check_wheel.py
 ```
 
-Note that the library is named `libclang`, the package `clang` on PyPi is another package and
-doesn't bundle the prebuilt shared library.
+The check loads the packaged library and verifies the spelling of a nested macro reference.
+The wheel supplies libclang for parsing. Compiling and linking C programs still requires a toolchain.
 
-Internals
----------
+## Build
 
-Update class variable `library_path` of `Config` in `cindex.py` as:
+Use Python 3.11 or newer for the build. From the repository root on Linux x86-64:
 
-```python
-    library_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'native')
+```sh
+python -m pip install wheel==0.48.0 auditwheel==6.8.2 patchelf==0.19.3.0
+python scripts/build_wheel.py Linux-X64
+auditwheel show dist/*manylinux*.whl
 ```
 
-License
--------
+Linux wheels target glibc 2.34 or newer. The LLVM binary includes LLVM code.
+Auditwheel bundles zstd and checks dependencies against the manylinux policy.
+For macOS on Apple Silicon:
 
-This repository follows the license agreement of the LLVM project, see [Apache-2.0 WITH LLVM-exception](./LICENSE.TXT).
+```sh
+python -m pip install wheel==0.48.0
+python scripts/build_wheel.py macOS-ARM64
+```
 
-[1]: https://github.com/llvm/llvm-project/tree/main/clang/bindings/python
-[2]: https://pypi.org/project/libclang
+Use `--archive PATH` to reuse the target's official LLVM tar.xz archive. The builder verifies
+SHA-256 against the pinned release attestation digest before extracting the shared library.
+Builds produce wheels in `dist/`. GitHub Actions tests each wheel in a fresh environment and
+uploads it as an artifact. Publishing to an index or a release is a separate step.
+
+## Licensing
+
+LLVM and its bindings are distributed under Apache-2.0 WITH LLVM-exception (LICENSE.TXT).
+The bundled Linux zstd runtime uses the BSD license (LICENSE.zstd).
