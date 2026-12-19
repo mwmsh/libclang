@@ -44,7 +44,7 @@ def extract(archive, target, destination):
     folder, pattern = {
         "Windows-X64": ("bin", "libclang.dll"),
         "Linux-X64": ("lib", "libclang.so*"),
-        "macOS-ARM64": ("lib", "libclang*.dylib"),
+        "macOS-ARM64": ("lib", "libclang.dylib"),
     }[target]
     with tarfile.open(archive, "r|xz") as tar:
         for item in tar:

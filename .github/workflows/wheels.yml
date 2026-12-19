@@ -28,6 +28,7 @@ jobs:
       - run: python -m pip install wheel==0.48.0
       - if: runner.os == 'Linux'
         run: python -m pip install auditwheel==6.8.2 patchelf==0.19.3.0
+      - run: python scripts/test_build_wheel.py
       - run: python scripts/build_wheel.py ${{ matrix.target }}
       - name: Test the installed artifact
         shell: bash
