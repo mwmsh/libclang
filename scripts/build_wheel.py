@@ -20,6 +20,11 @@ RELEASES = {
         "libclang.so",
         "linux_x86_64",
     ),
+    "Windows-X64": (
+        "1077267ca353a1e236055ed4b57d6a404d09c40b01bd27dc882870395cdc1aae",
+        "libclang.dll",
+        "win_amd64",
+    ),
     "macOS-ARM64": (
         "80a54a467e9e770a76ba9670e89a235224ec47578cc4d4dbd928592813732518",
         "libclang.dylib",
@@ -36,16 +41,18 @@ def verify(archive, target):
 
 def extract(archive, target, destination):
     # Only copy regular library files. Never unpack archive-controlled paths or links.
+    folder, pattern = {
+        "Windows-X64": ("bin", "libclang.dll"),
+        "Linux-X64": ("lib", "libclang.so*"),
+        "macOS-ARM64": ("lib", "libclang*.dylib"),
+    }[target]
     with tarfile.open(archive, "r|xz") as tar:
         for item in tar:
             path = Path(item.name)
-            if path.parent.name != "lib" or not item.isfile():
-                continue
-            if target == "Linux-X64":
-                if not path.name.startswith("libclang.so"):
-                    continue
-            elif not path.name.startswith("libclang.") or not path.name.endswith(
-                ".dylib"
+            if (
+                not item.isfile()
+                or path.parent.name != folder
+                or not path.match(pattern)
             ):
                 continue
             print(path, flush=True)
@@ -111,7 +118,8 @@ def main():
         candidates = list(native.glob("libclang*"))
         if len(candidates) != 1:
             raise ValueError(f"Expected one libclang library, found {candidates}")
-        candidates[0].rename(native / name)
+        if candidates[0].name != name:
+            candidates[0].rename(native / name)
         if args.target == "Linux-X64":
             raw = Path(temp) / "raw"
             pack(native, platform, raw)

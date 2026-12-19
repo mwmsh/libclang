@@ -15,6 +15,14 @@ python -m venv .venv
 .venv/bin/python -I scripts/check_wheel.py
 ```
 
+On Windows x64, use 64-bit Python and the [Microsoft Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe). In PowerShell:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --no-index --find-links dist xcut-libclang==19.1.3
+.\.venv\Scripts\python.exe -I scripts\check_wheel.py
+```
+
 The check loads the packaged library and verifies the spelling of a nested macro reference.
 The wheel supplies libclang for parsing. Compiling and linking C programs still requires a toolchain.
 
@@ -35,6 +43,13 @@ For macOS on Apple Silicon:
 ```sh
 python -m pip install wheel==0.48.0
 python scripts/build_wheel.py macOS-ARM64
+```
+
+For Windows x64:
+
+```powershell
+py -3.14 -m pip install wheel==0.48.0
+py -3.14 scripts\build_wheel.py Windows-X64
 ```
 
 Use `--archive PATH` to reuse the target's official LLVM tar.xz archive. The builder verifies
