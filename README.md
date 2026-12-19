@@ -54,7 +54,7 @@ py -3.14 scripts\build_wheel.py Windows-X64
 
 Use `--archive PATH` to reuse the target's official LLVM tar.xz archive. The builder verifies
 SHA-256 against the pinned release attestation digest before extracting the shared library.
-Builds produce wheels in `dist/`. GitHub Actions tests each wheel in a fresh environment and
+Builds produce wheels in `dist/`. GitHub Actions tests the Linux x86-64 wheel in a fresh environment and
 uploads it as an artifact. Publishing to an index or a release is a separate step.
 
 ## Licensing

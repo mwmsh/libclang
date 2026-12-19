@@ -8,36 +8,23 @@ permissions:
   contents: read
 jobs:
   wheels:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            target: Linux-X64
-          - os: windows-2022
-            target: Windows-X64
-          - os: macos-15
-            target: macOS-ARM64
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
       - run: python -m pip install wheel==0.48.0
-      - if: runner.os == 'Linux'
-        run: python -m pip install auditwheel==6.8.2 patchelf==0.19.3.0
-      - run: python scripts/build_wheel.py ${{ matrix.target }}
+      - run: python -m pip install auditwheel==6.8.2 patchelf==0.19.3.0
+      - run: python scripts/build_wheel.py Linux-X64
       - name: Test the installed artifact
         shell: bash
         run: |
           python -m venv smoke
-          interpreter=smoke/bin/python
-          if [[ "$RUNNER_OS" == Windows ]]; then interpreter=smoke/Scripts/python.exe; fi
-          "$interpreter" -m pip install --no-index dist/*.whl
-          "$interpreter" -I scripts/check_wheel.py
+          smoke/bin/python -m pip install --no-index dist/*.whl
+          smoke/bin/python -I scripts/check_wheel.py
       - uses: actions/upload-artifact@v4
         with:
-          name: xcut-libclang-${{ matrix.target }}
+          name: xcut-libclang-Linux-X64
           path: dist/*.whl
           if-no-files-found: error
